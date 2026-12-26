@@ -17,8 +17,7 @@ import tiktokIcon from '../assets/social/tiktok.png';
 import viberIcon from '../assets/social/viber.png';
 import youtubeIcon from '../assets/social/youtube.png';
 
-const GOOGLE_SCRIPT_URL = import.meta.env.PUBLIC_GOOGLE_SCRIPT_URL;
-const FORM_SECRET_KEY = import.meta.env.PUBLIC_FORM_SECRET_KEY;
+
 ---
 
 <!-- Contact Form & Info Section -->
@@ -144,8 +143,7 @@ const FORM_SECRET_KEY = import.meta.env.PUBLIC_FORM_SECRET_KEY;
                     <form
                         x-data="contactForm()"
                         @submit.prevent="submitForm"
-                        data-script-url={GOOGLE_SCRIPT_URL}
-                        data-secret-key={FORM_SECRET_KEY}
+                        
                     >
                         <!-- Form Heading and Fields - Hidden when submitted -->
                         <div x-show="!submitted">
