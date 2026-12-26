@@ -73,7 +73,8 @@ export default (Alpine: Alpine) => {
             return nameValid && emailValid && phoneValid && serviceValid;
         },
 
-        async submitForm(event: Event) {
+        
+        async submitForm() {
             if (!this.validateForm()) {
                 return;
             }
@@ -82,40 +83,43 @@ export default (Alpine: Alpine) => {
             this.errors = {};
 
             try {
-                const form = event.target as HTMLFormElement;
-                const scriptUrl = form.dataset.scriptUrl;
-                const secretKey = form.dataset.secretKey;
-
-                if (!scriptUrl || !secretKey) {
-                    throw new Error('Configuration missing. Please check .env file.');
-                }
-
                 const formData = {
                     name: this.name,
                     email: this.email,
                     phone: this.phone,
                     service: this.service,
-                    message: this.message,
-                    secretKey: secretKey
+                    message: this.message
                 };
 
-                await fetch(scriptUrl, {
+                const response = await fetch('/api/submit', {
                     method: 'POST',
-                    mode: 'no-cors',
                     headers: {
-                        'Content-Type': 'text/plain',
+                        'Content-Type': 'application/json'
                     },
                     body: JSON.stringify(formData)
                 });
+
+                const result = await response.json() as {
+                    success?: boolean;
+                    message?: string;
+                };
+
+                if (!response.ok || result.success !== true) {
+                    throw new Error(
+                        result.message || 'Не вдалося відправити форму.'
+                    );
+                }
 
                 this.submitted = true;
 
             } catch (error) {
                 console.error('Submission error:', error);
-                this.errors.submit = 'Не вдалося відправити форму. ' + (error as Error).message;
+
+                this.errors.submit =
+                    'Не вдалося відправити форму. ' +
+                    (error instanceof Error ? error.message : String(error));
+
             } finally {
                 this.submitting = false;
             }
-        }
-    }));
-};
+        },
